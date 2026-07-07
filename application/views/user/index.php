@@ -127,6 +127,7 @@
             <span id="infoData">Menampilkan data user</span>
         </div>
 
+        <div class="table-responsive">
         <table>
             <thead>
                 <tr>
@@ -139,6 +140,7 @@
             </thead>
             <tbody id="isiTabel"></tbody>
         </table>
+        </div>
 
         <div class="pagination-wrap">
             <div class="pagination-info" id="paginasiInfo"></div>
@@ -163,7 +165,7 @@
                     <img id="previewTambah" src="" alt="" style="display:none;">
                     <i class="fas fa-user" id="iconTambah"></i>
                 </div>
-                <div class="foto-upload-hint">Klik untuk upload foto profil<br>(JPG/PNG, maks 2MB, opsional)</div>
+                <div class="foto-upload-hint">Klik untuk upload foto profil<br>(JPG/PNG, maks 10MB, opsional)</div>
                 <input type="file" id="fotoTambah" name="foto_profil" accept="image/*" style="display:none;" onchange="previewFoto(this,'previewTambah','iconTambah')">
             </div>
 

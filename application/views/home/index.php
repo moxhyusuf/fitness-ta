@@ -560,8 +560,8 @@ nav {
                             <div><h4>TELEPON / WA</h4><p>+62 896-016-247-47</p></div>
                         </div>
                     </div>
-                    <a class="kotak-peta" href="https://www.google.com/maps/search/?api=1&query=Krajan+II%2C+Jorongan%2C+Kecamatan+Leces%2C+Kabupaten+Probolinggo%2C+Jawa+Timur" target="_blank" rel="noopener" title="Buka lokasi di Google Maps">
-                        <iframe src="https://maps.google.com/maps?q=Krajan%20II%2C%20Jorongan%2C%20Kecamatan%20Leces%2C%20Kabupaten%20Probolinggo%2C%20Jawa%20Timur&output=embed" allowfullscreen="" loading="lazy" style="pointer-events:none;"></iframe>
+                    <a class="kotak-peta" href="https://www.google.com/maps/search/?api=1&query=Nazriell.A+Fitness&query_place_id=ChIJMfjCEgBT1i0RFxyxN5GCHZo" target="_blank" rel="noopener" title="Buka lokasi Nazriell.A Fitness di Google Maps">
+                        <iframe src="https://maps.google.com/maps?q=Nazriell.A+Fitness,+Krajan+II,+Jorongan,+Kec.+Leces,+Kabupaten+Probolinggo,+Jawa+Timur+67273&output=embed" allowfullscreen="" loading="lazy" style="pointer-events:none;"></iframe>
                         <div class="peta-overlay"><i class="fas fa-map-marker-alt"></i> Buka di Google Maps</div>
                     </a>
                 </div>

@@ -5,6 +5,8 @@ class Member extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         $this->load->model('Member_model');
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));

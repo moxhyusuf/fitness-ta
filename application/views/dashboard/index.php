@@ -77,6 +77,7 @@
 }
 .btn-filter:hover { border-color:var(--gold); color:var(--gold); }
 .btn-filter.aktif { background:var(--gold); border-color:var(--gold); color:#fff; }
+
 </style>
 </head>
 <body>
@@ -197,6 +198,7 @@ function buatGrafik(labels, dataLayanan, dataProduk) {
             labels: labels,
             datasets: [
                 {
+                    type: 'bar',
                     label: 'Transaksi Layanan',
                     data: dataLayanan,
                     backgroundColor: 'rgba(201,168,76,0.85)',
@@ -205,16 +207,22 @@ function buatGrafik(labels, dataLayanan, dataProduk) {
                     borderSkipped: false,
                     barPercentage: 0.6,
                     categoryPercentage: 0.7,
+                    order: 2,
                 },
                 {
+                    type: 'line',
                     label: 'Transaksi Produk',
                     data: dataProduk,
-                    backgroundColor: 'rgba(139,92,246,0.80)',
-                    hoverBackgroundColor: '#8b5cf6',
-                    borderRadius: 6,
-                    borderSkipped: false,
-                    barPercentage: 0.6,
-                    categoryPercentage: 0.7,
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139,92,246,0.15)',
+                    pointBackgroundColor: '#8b5cf6',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    fill: true,
+                    order: 1,
                 }
             ]
         },

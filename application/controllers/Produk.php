@@ -5,7 +5,10 @@ class Produk extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         $this->load->model('Produk_model');
+        $this->load->helper('gambar');
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));
         }
@@ -32,17 +35,27 @@ class Produk extends CI_Controller {
         $foto = 'default.png';
         $upload_path = FCPATH . 'assets/img/produk/';
 
-        if (!empty($_FILES['foto']['name'])) {
+        // Cek dulu apakah file sudah ditolak oleh PHP sendiri (misal karena
+        // melebihi batas upload_max_filesize/post_max_size di server hosting)
+        $error_php = cek_error_upload_php('foto');
+
+        if ($error_php !== null) {
+            $this->session->set_flashdata('error_foto', $error_php);
+        } elseif (!empty($_FILES['foto']['name'])) {
             if (!is_dir($upload_path)) mkdir($upload_path, 0755, TRUE);
             $this->load->library('upload', [
                 'upload_path'   => $upload_path,
                 'allowed_types' => 'jpg|jpeg|png|webp|gif',
-                'max_size'      => 2048,
+                'max_size'      => 10240, // 10 MB, cukup untuk foto asli dari kamera HP
                 'file_name'     => 'produk_' . time(),
                 'overwrite'     => TRUE,
             ]);
             if ($this->upload->do_upload('foto')) {
-                $foto = $this->upload->data('file_name');
+                $foto      = $this->upload->data('file_name');
+                $foto_path = $this->upload->data('full_path');
+                // Perkecil & kompres foto supaya ukuran filenya kecil dan
+                // halaman tetap cepat dibuka lewat HP
+                kompres_gambar($foto_path, 1000, 80);
             } else {
                 $this->session->set_flashdata('error_foto', strip_tags($this->upload->display_errors()));
             }
@@ -75,12 +88,16 @@ class Produk extends CI_Controller {
             'satuan'     => $satuan,
         ];
 
-        if (!empty($_FILES['foto']['name'])) {
+        $error_php = cek_error_upload_php('foto');
+
+        if ($error_php !== null) {
+            $this->session->set_flashdata('error_foto', $error_php);
+        } elseif (!empty($_FILES['foto']['name'])) {
             if (!is_dir($upload_path)) mkdir($upload_path, 0755, TRUE);
             $config = [
                 'upload_path'   => $upload_path,
                 'allowed_types' => 'jpg|jpeg|png|webp|gif',
-                'max_size'      => 2048,
+                'max_size'      => 10240, // 10 MB, cukup untuk foto asli dari kamera HP
                 'file_name'     => 'produk_' . time(),
                 'overwrite'     => TRUE,
             ];
@@ -94,6 +111,10 @@ class Produk extends CI_Controller {
                     $file_lama = $upload_path . $produk_lama->foto;
                     if (file_exists($file_lama)) @unlink($file_lama);
                 }
+                $foto_path    = $this->upload->data('full_path');
+                // Perkecil & kompres foto supaya ukuran filenya kecil dan
+                // halaman tetap cepat dibuka lewat HP
+                kompres_gambar($foto_path, 1000, 80);
                 $data['foto'] = $this->upload->data('file_name');
             } else {
                 $this->session->set_flashdata('error_foto', strip_tags($this->upload->display_errors()));

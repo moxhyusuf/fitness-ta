@@ -5,6 +5,8 @@ class Dashboard extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));
         }
@@ -18,6 +20,8 @@ class Dashboard extends CI_Controller {
         $data['active_menu']     = 'dashboard';
         $data['page_title']      = 'Dashboard';
         $data['page_breadcrumb'] = 'Panel Manajemen';
+        // TRUE hanya pada load pertama setelah proses login sukses
+        $data['just_logged_in']  = $this->session->flashdata('just_logged_in') ? true : false;
 
         // Statistik member
         $data['total_member_aktif']    = $this->db->where('status','aktif')->count_all_results('data_member');

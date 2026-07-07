@@ -5,7 +5,10 @@ class User extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         $this->load->model('User_model');
+        $this->load->helper('gambar');
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));
         }
@@ -29,6 +32,14 @@ class User extends CI_Controller {
     private function _upload_foto($field_name) {
         if (empty($_FILES[$field_name]['name'])) return false;
 
+        // Cek dulu apakah file sudah ditolak oleh PHP sendiri (misal karena
+        // melebihi batas upload_max_filesize/post_max_size di server hosting)
+        $error_php = cek_error_upload_php($field_name);
+        if ($error_php !== null) {
+            $this->session->set_flashdata('upload_error', $error_php);
+            return false;
+        }
+
         $upload_path = realpath(APPPATH . '../') . '/assets/foto_profil/';
         if (!is_dir($upload_path)) {
             mkdir($upload_path, 0755, true);
@@ -43,13 +54,18 @@ class User extends CI_Controller {
             return false;
         }
 
-        if ($file['size'] > 2 * 1024 * 1024) {
-            $this->session->set_flashdata('upload_error', 'Ukuran file maksimal 2MB.');
+        // Batas dinaikkan ke 10MB, cukup untuk foto asli dari kamera HP.
+        // Ukuran akhir tetap kecil karena akan dikompres otomatis di bawah.
+        if ($file['size'] > 10 * 1024 * 1024) {
+            $this->session->set_flashdata('upload_error', 'Ukuran file maksimal 10MB.');
             return false;
         }
 
         $nama_file = 'profil_' . time() . '.' . $ekstensi;
         if (move_uploaded_file($file['tmp_name'], $upload_path . $nama_file)) {
+            // Perkecil & kompres foto profil supaya ukuran filenya kecil
+            // dan halaman tetap cepat dibuka lewat HP
+            kompres_gambar($upload_path . $nama_file, 500, 80);
             return $nama_file;
         }
 

@@ -5,6 +5,8 @@ class Laporan extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
         $this->load->model('Laporan_model');
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));
@@ -48,6 +50,6 @@ class Laporan extends CI_Controller {
         $data['page_title']      = 'Laporan';
         $data['page_breadcrumb'] = 'Laporan';
 
-        $this->load->view('laporan/index', $data);
+        $this->load->view('Laporan/index', $data);
     }
 }

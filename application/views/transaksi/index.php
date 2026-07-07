@@ -218,6 +218,7 @@
                 <span id="infoData"></span>
             </div>
 
+            <div class="table-responsive">
             <table>
                 <thead>
                     <tr>
@@ -231,6 +232,7 @@
                 </thead>
                 <tbody id="isiTabel"></tbody>
             </table>
+            </div>
 
             <div class="pagination-wrap">
                 <div class="pagination-info" id="paginasiInfo"></div>

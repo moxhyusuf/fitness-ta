@@ -206,39 +206,62 @@
 @media (max-width:640px){
     .tabel-mobile-card{ min-width:0; width:100%; }
     .tabel-mobile-card thead{ display:none; }
-    .tabel-mobile-card, .tabel-mobile-card tbody,
-    .tabel-mobile-card tr, .tabel-mobile-card td{ display:block; width:100%; }
+    .tabel-mobile-card, .tabel-mobile-card tbody{ display:block; width:100%; }
+    .tabel-mobile-card td{ display:block; width:100%; border:none; padding:0; text-align:left; }
+    .tabel-mobile-card td.kosong{
+        text-align:center !important; padding:30px 10px !important;
+        grid-column:1 / -1 !important; font-size:14px !important;
+        font-weight:400 !important; color:var(--muted) !important;
+        border:none !important; margin:0 !important;
+    }
 
     .tabel-mobile-card tr{
+        display:block; width:100%;
         background:var(--card); border:1px solid var(--border);
         border-radius:12px; padding:14px 16px; margin-bottom:12px;
-        position:relative; box-shadow:0 1px 4px rgba(0,0,0,0.05);
+        box-shadow:0 1px 4px rgba(0,0,0,0.05);
+        box-sizing:border-box;
     }
-    .tabel-mobile-card td{ border:none; padding:0; text-align:left; }
-    .tabel-mobile-card td.kosong{ text-align:center; padding:30px 10px; }
+    /* Baris kosong ("Belum ada data") tetap 1 kolom biasa, bukan grid */
+    .tabel-mobile-card tr:has(td.kosong){ display:block; }
 
-    /* ── Kartu Daftar Member (9 kolom) ── */
+    /* ── Kartu Daftar Member (9 kolom) ──
+       Pakai CSS grid supaya kode member & badge status bisa sejajar
+       di satu baris tanpa risiko numpuk (sebelumnya pakai position:absolute
+       yang gampang menabrak teks lain). */
+    .tabel-member-card tr{
+        display:grid; width:100%; box-sizing:border-box;
+        grid-template-columns: 1fr auto;
+        column-gap:10px;
+    }
     .tabel-member-card td:nth-child(1){ /* kode */
-        font-size:12px; font-weight:800; color:var(--gold);
-        padding:0 90px 8px 0; margin-bottom:8px; border-bottom:1px solid var(--border);
+        grid-column:1; font-size:12px; font-weight:800; color:var(--gold);
+        padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--border);
+        align-self:end;
+    }
+    .tabel-member-card td:nth-child(8){ /* status badge — sebaris dengan kode, rata kanan */
+        grid-column:2; padding-bottom:8px; margin-bottom:8px;
+        border-bottom:1px solid var(--border);
+        display:flex; align-items:start; justify-content:flex-end;
     }
     .tabel-member-card td:nth-child(2){ /* nama */
+        grid-column:1 / -1;
         font-size:16px; font-weight:800; color:var(--text); padding-bottom:12px;
-    }
-    .tabel-member-card td:nth-child(8){ /* status badge */
-        position:absolute; top:14px; right:16px; padding:0;
     }
     .tabel-member-card td:nth-child(3),
     .tabel-member-card td:nth-child(4),
     .tabel-member-card td:nth-child(6){
+        grid-column:1 / -1;
         display:flex; justify-content:space-between; align-items:center;
         padding:7px 0; border-bottom:1px dashed var(--border); font-size:13px;
     }
     .tabel-member-card td:nth-child(7){
+        grid-column:1 / -1;
         display:flex; justify-content:space-between; align-items:center;
         padding:7px 0 12px; font-size:13px;
     }
     .tabel-member-card td:nth-child(5){ /* alamat */
+        grid-column:1 / -1;
         display:flex; flex-direction:column; gap:3px;
         padding:7px 0 10px; border-bottom:1px dashed var(--border);
         font-size:13px; color:var(--muted); max-width:none;
@@ -257,40 +280,22 @@
         text-transform:uppercase; letter-spacing:.4px;
     }
     .tabel-member-card td:nth-child(9){ /* aksi */
+        grid-column:1 / -1;
         padding-top:12px; border-top:1px solid var(--border); margin-top:2px;
     }
-    .tabel-member-card td:nth-child(9) .aksi-wrap{ justify-content:flex-start; gap:8px; }
+    /* Tombol aksi (ikon) tetap sejajar horizontal — jangan sampai ketumpuk
+       vertikal oleh aturan global ".aksi-wrap{flex-direction:column}" di main.css */
+    .tabel-member-card td:nth-child(9) .aksi-wrap{
+        flex-direction:row; flex-wrap:wrap; justify-content:flex-start; gap:8px;
+    }
     .tabel-member-card td:nth-child(9) .btn-ikon{ width:34px; height:34px; }
+}
 
-    /* ── Kartu Arsip Member (6 kolom) ── */
-    .tabel-arsip-card td:nth-child(1){
-        font-size:12px; font-weight:800; color:var(--gold);
-        padding-bottom:8px; margin-bottom:8px; border-bottom:1px solid var(--border);
-    }
-    .tabel-arsip-card td:nth-child(2){
-        font-size:16px; font-weight:800; color:var(--text); padding-bottom:12px;
-    }
-    .tabel-arsip-card td:nth-child(3),
-    .tabel-arsip-card td:nth-child(4){
-        display:flex; justify-content:space-between; padding:7px 0;
-        border-bottom:1px dashed var(--border); font-size:13px;
-    }
-    .tabel-arsip-card td:nth-child(5){
-        display:flex; justify-content:space-between; padding:7px 0 12px; font-size:13px;
-    }
-    .tabel-arsip-card td:nth-child(3)::before{ content:'Jenis Kelamin'; }
-    .tabel-arsip-card td:nth-child(4)::before{ content:'No. HP'; }
-    .tabel-arsip-card td:nth-child(5)::before{ content:'Tanggal Arsip'; }
-    .tabel-arsip-card td:nth-child(3)::before,
-    .tabel-arsip-card td:nth-child(4)::before,
-    .tabel-arsip-card td:nth-child(5)::before{
-        font-weight:700; color:var(--muted); font-size:11px;
-        text-transform:uppercase; letter-spacing:.4px;
-    }
-    .tabel-arsip-card td:nth-child(6){
-        padding-top:12px; border-top:1px solid var(--border); margin-top:2px;
-    }
-    .tabel-arsip-card td:nth-child(6) .aksi-wrap{ justify-content:flex-start; }
+/* ══ Tabel Arsip Member — dibuat SAMA seperti tabel Absensi ══
+   (tabel biasa, scroll horizontal di HP, tidak dipecah jadi kartu) */
+@media (max-width:640px){
+    .tabel-arsip-plain{ min-width:560px; }
+    .tabel-arsip-plain .aksi-wrap{ flex-direction:row; justify-content:center; }
 }
 </style>
 </head>
@@ -438,11 +443,12 @@
                 <span>Data diarsipkan <strong>tidak dihapus</strong> — klik <strong>Pulihkan</strong> jika member ingin bergabung kembali.</span>
             </div>
 
-            <div class="table-responsive"><table class="tabel-mobile-card tabel-arsip-card">
+            <div class="table-responsive"><table class="tabel-arsip-plain">
                 <thead>
                     <tr>
+                        <th>No</th>
                         <th>Kode</th>
-                        <th>Nama</th>
+                        <th>Nama Member</th>
                         <th>Jenis Kelamin</th>
                         <th>No. HP</th>
                         <th>Tanggal Arsip</th>
@@ -991,14 +997,15 @@ function renderTabelArsip() {
     const tbody    = document.getElementById('isiTabelArsip');
 
     if (halIni.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="kosong">
+        tbody.innerHTML = `<tr><td colspan="7" class="kosong">
             <i class="fas fa-archive"></i>
             ${semuaArsip.length === 0 ? 'Belum ada member yang diarsipkan.' : 'Tidak ditemukan.'}
         </td></tr>`;
     } else {
-        tbody.innerHTML = halIni.map(a => {
+        tbody.innerHTML = halIni.map((a, i) => {
             const nama = a.nm_member.replace(/'/g, "\\'");
             return `<tr>
+                <td class="no-col">${mulai + i + 1}</td>
                 <td class="kode-col">${a.kd_member}</td>
                 <td class="nama-col">${a.nm_member}</td>
                 <td>${a.jns_kelamin}</td>

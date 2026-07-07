@@ -34,6 +34,9 @@ class Auth extends CI_Controller {
                 'foto_profil'  => $user->foto_profil,
                 'level'        => $user->level,
             ]);
+            // Dipakai sekali di halaman Dashboard untuk menandai sessionStorage
+            // bahwa tab ini baru saja login secara sah (lihat templates/scripts.php)
+            $this->session->set_flashdata('just_logged_in', TRUE);
             redirect(base_url('index.php/Dashboard'));
         } else {
             $this->session->set_flashdata('error', 'Username atau password salah!');
@@ -69,6 +72,17 @@ class Auth extends CI_Controller {
         $konfirmasi    = md5($this->input->post('konfirmasi'));
         $id_user       = $this->session->userdata('id_user');
 
+        // Cek dulu apakah password baru sama dengan yang diketik di kolom
+        // password lama -- ini murni bandingkan isi form, tidak perlu ke
+        // database, jadi harus dicek PALING AWAL. Kalau tidak, orang yang
+        // asal mengetik password sama di dua kolom akan melihat pesan
+        // "Password lama salah" padahal masalah sebenarnya beda.
+        if ($password_baru_plain === $password_lama_plain) {
+            $this->session->set_flashdata('error', 'Password baru tidak boleh sama dengan password lama!');
+            redirect(base_url('index.php/Auth/ganti_password'));
+            return;
+        }
+
         $cek = $this->db->get_where('user', [
             'id_user'  => $id_user,
             'password' => $password_lama
@@ -76,12 +90,6 @@ class Auth extends CI_Controller {
 
         if (!$cek) {
             $this->session->set_flashdata('error', 'Password lama salah!');
-            redirect(base_url('index.php/Auth/ganti_password'));
-            return;
-        }
-
-        if ($password_baru_plain === $password_lama_plain) {
-            $this->session->set_flashdata('error', 'Password baru tidak boleh sama dengan password lama!');
             redirect(base_url('index.php/Auth/ganti_password'));
             return;
         }

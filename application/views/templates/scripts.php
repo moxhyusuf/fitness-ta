@@ -1,4 +1,20 @@
 <script>
+// ══ GUARD SESI PER-TAB ══
+// sessionStorage unik per-tab: hilang begitu tab ini ditutup, walau tab/browser
+// lain masih terbuka dan cookie sesi di server masih valid. Kalau flag ini
+// tidak ada saat halaman dimuat (dan bukan hasil login baru saja), berarti
+// tab ini "baru" -> paksa logout & balik ke halaman login.
+(function () {
+    var justLoggedIn = <?= (isset($just_logged_in) && $just_logged_in) ? 'true' : 'false' ?>;
+    if (sessionStorage.getItem('nz_sesi_aktif') !== '1') {
+        if (justLoggedIn) {
+            sessionStorage.setItem('nz_sesi_aktif', '1');
+        } else {
+            window.location.replace('<?= base_url('index.php/Auth/logout') ?>');
+        }
+    }
+})();
+
 // Profil Dropdown
 function toggleProfil() {
     const dd = document.getElementById('profilDropdown');

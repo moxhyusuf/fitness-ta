@@ -18,12 +18,13 @@
 *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
 
 html, body {
-    height: 100%;
+    min-height: 100%;
     font-family: 'Barlow', sans-serif;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 /* ── Background ── */
@@ -242,6 +243,25 @@ html, body {
 
 .pesan-error  { background:rgba(220,38,38,0.1); color:#f87171; border:1px solid rgba(220,38,38,0.2); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
 .pesan-sukses { background:rgba(34,197,94,0.1); color:#4ade80; border:1px solid rgba(34,197,94,0.2); border-radius:8px; padding:10px 14px; font-size:13px; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+
+/* ── Responsif: HP & layar sempit ── */
+@media (max-width: 700px) {
+    body { padding: 24px 0; }
+    .kartu {
+        flex-direction: column;
+        max-width: 420px;
+        margin: 0 16px;
+    }
+    .sisi-kiri {
+        flex: none;
+        border-right: none;
+        border-bottom: 1px solid var(--gold-border);
+        padding: 28px 26px 22px;
+    }
+    .sisi-kiri::before, .sisi-kiri::after { display: none; }
+    .kiri-judul { font-size: 26px; }
+    .sisi-kanan { padding: 26px; }
+}
 </style>
 </head>
 <body>
