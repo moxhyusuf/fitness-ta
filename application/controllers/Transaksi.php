@@ -5,8 +5,6 @@ class Transaksi extends CI_Controller {
 
     public function __construct() {
         parent::__construct();
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-        header('Pragma: no-cache');
         $this->load->model(['Transaksi_model', 'Produk_model', 'Member_model']);
         if (!$this->session->userdata('logged_in')) {
             redirect(base_url('index.php/Auth'));
@@ -18,7 +16,9 @@ class Transaksi extends CI_Controller {
 
     public function index() {
         $id_user = $this->session->userdata('id_user');
-        $data['transaksi']       = $this->Transaksi_model->get_hari_ini_by_kasir($id_user);
+        $data['transaksi']       = $this->Transaksi_model->tandai_gabungan(
+            $this->Transaksi_model->get_hari_ini_by_kasir($id_user)
+        );
         $data['produk']          = $this->Produk_model->get_by_jenis('produk');
         $data['layanan']         = $this->Produk_model->get_by_jenis('layanan');
         $data['members']         = $this->Member_model->get_all_aktif();
@@ -163,7 +163,9 @@ class Transaksi extends CI_Controller {
     public function riwayat() {
         $dari   = $this->input->get('dari')   ?: date('Y-m-01');
         $sampai = $this->input->get('sampai') ?: date('Y-m-d');
-        $data['transaksi']       = $this->Transaksi_model->get_by_tanggal($dari, $sampai);
+        $data['transaksi']       = $this->Transaksi_model->tandai_gabungan(
+            $this->Transaksi_model->get_by_tanggal($dari, $sampai)
+        );
         $data['dari']            = $dari;
         $data['sampai']          = $sampai;
         $data['username']        = $this->session->userdata('username');

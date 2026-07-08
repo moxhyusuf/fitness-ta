@@ -286,6 +286,15 @@ var dataFilter   = semuaTrx.slice();
 
 function formatRp(n) { return 'Rp ' + parseInt(n).toLocaleString('id-ID'); }
 
+function labelTipe(t) {
+    var m = {
+        'penjualan': 'Produk', 'layanan_harian': 'Kartu Harian',
+        'member_baru': 'Member Baru', 'perpanjang': 'Perpanjang',
+        'gabungan': 'Gabungan (Produk & Layanan)'
+    };
+    return m[t] || (t || '-');
+}
+
 function formatTgl(tgl) {
     var d = new Date(tgl);
     var bulan = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
@@ -387,7 +396,7 @@ function lihatDetail(id) {
                 '<div class="info-trx-item"><span>Tanggal</span><span>' + formatTgl(h.tgl_transaksi) + '</span></div>' +
                 '<div class="info-trx-item"><span>Kasir</span><span>' + (h.username||'-') + '</span></div>' +
                 '<div class="info-trx-item"><span>Member</span><span>' + (h.kd_member !== '-' ? h.kd_member : 'Umum') + '</span></div>' +
-                '<div class="info-trx-item"><span>Tipe</span><span>' + (h.tipe_transaksi||'-') + '</span></div>';
+                '<div class="info-trx-item"><span>Tipe</span><span>' + labelTipe(h.tipe_transaksi) + '</span></div>';
 
             var rows = '';
             var grandTotal = 0;

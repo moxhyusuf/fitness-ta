@@ -21,6 +21,7 @@
 .badge-member-baru{background:#e8f5e9;color:#2e7d32;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
 .badge-perpanjang{background:#fff3e0;color:#e65100;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
 .badge-produk{background:var(--gold-dim);color:var(--gold);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
+.badge-gabungan{background:#f3e8ff;color:#7e22ce;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:800;}
 .badge-kode-member{background:var(--gold-dim);color:var(--gold);border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;}
 
 /* ══ TAB (fullpage style seperti halaman member) ══ */
@@ -875,7 +876,7 @@ function gantiTab(tab){
 function formatRp(n){ return 'Rp '+parseInt(n).toLocaleString('id-ID'); }
 function formatTgl(t){ var d=new Date(t),b=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']; return d.getDate()+' '+b[d.getMonth()]+' '+d.getFullYear(); }
 function tipeBadge(t){
-    var m={'penjualan':'<span class="badge-produk">Produk</span>','layanan_harian':'<span class="badge-harian">Harian</span>','member_baru':'<span class="badge-member-baru">Member Baru</span>','perpanjang':'<span class="badge-perpanjang">Perpanjang</span>'};
+    var m={'penjualan':'<span class="badge-produk">Produk</span>','layanan_harian':'<span class="badge-harian">Harian</span>','member_baru':'<span class="badge-member-baru">Member Baru</span>','perpanjang':'<span class="badge-perpanjang">Perpanjang</span>','gabungan':'<span class="badge-gabungan">Gabungan</span>'};
     return m[t]||'<span class="badge-produk">'+t+'</span>';
 }
 function renderTabel(){
@@ -1207,8 +1208,13 @@ function prosesTransaksi(){
         document.getElementById('fIdMember').value=memberDipilih.id_member;
         document.getElementById('fKdMember').value=memberDipilih.kd_member;
     }
+    // Kalau keranjang berisi PRODUK sekaligus LAYANAN, tipe transaksinya
+    // "Gabungan" -- bukan ikut tipe layanan yang kebetulan ada duluan.
+    var adaProdukDiKeranjang  = keranjang.some(function(k){ return k.jenis==='produk'; });
+    var adaLayananDiKeranjang = keranjang.some(function(k){ return k.jenis==='layanan'; });
     var tipeUtama='penjualan';
-    if(keranjang.some(function(k){return k.tipe==='member_baru';})) tipeUtama='member_baru';
+    if(adaProdukDiKeranjang && adaLayananDiKeranjang) tipeUtama='gabungan';
+    else if(keranjang.some(function(k){return k.tipe==='member_baru';})) tipeUtama='member_baru';
     else if(keranjang.some(function(k){return k.tipe==='perpanjang'||k.tipe==='perpanjang_manual';})) tipeUtama='perpanjang';
     else if(keranjang.some(function(k){return k.tipe==='layanan_harian';})) tipeUtama='layanan_harian';
     var layananItem=keranjang.find(function(k){return k.tipe==='member_baru'||k.tipe==='perpanjang'||k.tipe==='perpanjang_manual';});

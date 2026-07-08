@@ -94,6 +94,7 @@ select.inp { padding-right: 28px; appearance: none;
 .bdg-layanan   { background: #e8eaf6; color: #3949ab; }
 .bdg-aktif     { background: #e8f5e9; color: #2e7d32; }
 .bdg-nonaktif  { background: #fdecea; color: #c62828; }
+.bdg-gabungan  { background: #f3e8ff; color: #7e22ce; }
 
 .kd { font-family: 'Courier New', monospace; font-size: 12px; color: #374151; font-weight: 600; letter-spacing: .2px; }
 .fw7 { font-weight: 700; }
@@ -235,6 +236,7 @@ select.inp { padding-right: 28px; appearance: none;
     .bdg-layanan    { background: #e8eaf6 !important; color: #3949ab !important; }
     .bdg-aktif      { background: #dcfce7 !important; color: #166534 !important; }
     .bdg-nonaktif   { background: #fee2e2 !important; color: #991b1b !important; }
+    .bdg-gabungan   { background: #f3e8ff !important; color: #7e22ce !important; }
 
     .kd { font-family: 'Courier New', monospace !important; font-size: 9px !important; color: #374151 !important; font-weight: 600 !important; }
     .alamat-col { max-width: none !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; font-size: 9px !important; }
@@ -405,7 +407,22 @@ $tipe_map = [
             foreach ($grouped as $id_trx => $items):
                 $first    = $items[0];
                 $last_idx = count($items) - 1;
-                $ti       = $tipe_map[$first->tipe_transaksi] ?? [$first->tipe_transaksi, 'bdg-produk'];
+
+                // Kalau 1 transaksi berisi PRODUK sekaligus LAYANAN, tipe-nya
+                // harus ditampilkan sebagai "Gabungan" -- jangan cuma ikut
+                // tipe item pertama yang tersimpan (bisa salah, misalnya
+                // kebetulan item pertamanya "Kartu Harian" padahal keranjang
+                // aslinya juga ada produk lain).
+                $ada_produk = false; $ada_layanan = false;
+                foreach ($items as $it) {
+                    if (($it->jenis_item ?? '') === 'produk')  $ada_produk = true;
+                    if (($it->jenis_item ?? '') === 'layanan') $ada_layanan = true;
+                }
+                if ($ada_produk && $ada_layanan) {
+                    $ti = ['Gabungan', 'bdg-gabungan'];
+                } else {
+                    $ti = $tipe_map[$first->tipe_transaksi] ?? [$first->tipe_transaksi, 'bdg-produk'];
+                }
                 // Subtotal struk = total asli dari transaksi (bukan sum item yang difilter)
                 $total_struk = $first->total ?? 0;
                 $no_trx = $no++;

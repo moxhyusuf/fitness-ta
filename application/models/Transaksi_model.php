@@ -29,17 +29,75 @@ class Transaksi_model extends CI_Model {
     }
 
     public function get_by_id($id) {
-        return $this->db
+        $row = $this->db
             ->select('tp.*, u.username, dm.nm_member, dm.jatuh_tempo')
             ->from($this->tabel_header . ' tp')
             ->join('user u', 'u.id_user = tp.id_user', 'left')
             ->join('data_member dm', 'dm.kd_member = tp.kd_member', 'left')
             ->where('tp.id_transaksi', $id)
             ->get()->row();
+
+        if ($row) {
+            $ids_gabungan = $this->get_gabungan_ids([$id]);
+            if (in_array($id, $ids_gabungan)) {
+                $row->tipe_transaksi = 'gabungan';
+            }
+        }
+        return $row;
     }
 
     public function get_detail($id) {
         return $this->db->get_where($this->tabel_detail, ['id_transaksi' => $id])->result();
+    }
+
+    /**
+     * Cari id_transaksi mana saja yang detail item-nya mengandung PRODUK
+     * sekaligus LAYANAN. Dipakai untuk menentukan label "Gabungan" secara
+     * akurat berdasarkan isi transaksi yang sebenarnya -- bukan hanya
+     * mengandalkan kolom tipe_transaksi yang tersimpan (yang untuk
+     * transaksi lama mungkin masih mengikuti tipe item pertama saja).
+     *
+     * @param array|null $ids Batasi pencarian ke id_transaksi tertentu saja (opsional)
+     * @return array Daftar id_transaksi yang tergolong "gabungan"
+     */
+    public function get_gabungan_ids($ids = null) {
+        if ($ids !== null && empty($ids)) return [];
+
+        $this->db->select('id_transaksi, jenis')->from($this->tabel_detail);
+        if ($ids !== null) $this->db->where_in('id_transaksi', $ids);
+        $rows = $this->db->get()->result();
+
+        $jenis_per_transaksi = [];
+        foreach ($rows as $r) {
+            $jenis_per_transaksi[$r->id_transaksi][$r->jenis] = TRUE;
+        }
+
+        $hasil = [];
+        foreach ($jenis_per_transaksi as $id => $daftar_jenis) {
+            if (!empty($daftar_jenis['produk']) && !empty($daftar_jenis['layanan'])) {
+                $hasil[] = $id;
+            }
+        }
+        return $hasil;
+    }
+
+    /**
+     * Timpa tipe_transaksi jadi 'gabungan' pada daftar header transaksi,
+     * untuk transaksi yang detailnya mengandung produk sekaligus layanan.
+     * Terapkan ke hasil get_hari_ini_by_kasir() / get_by_tanggal() / get_all()
+     * sebelum ditampilkan, supaya badge "Tipe" selalu akurat.
+     */
+    public function tandai_gabungan($daftar_transaksi) {
+        if (empty($daftar_transaksi)) return $daftar_transaksi;
+        $ids = array_map(function($t){ return $t->id_transaksi; }, $daftar_transaksi);
+        $ids_gabungan = $this->get_gabungan_ids($ids);
+        if (empty($ids_gabungan)) return $daftar_transaksi;
+        foreach ($daftar_transaksi as $t) {
+            if (in_array($t->id_transaksi, $ids_gabungan)) {
+                $t->tipe_transaksi = 'gabungan';
+            }
+        }
+        return $daftar_transaksi;
     }
 
     public function generate_kode() {
